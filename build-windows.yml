@@ -1,0 +1,28 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # Permite ejecutarlo manualmente desde GitHub
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configurar CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar proyecto (.exe)
+        run: cmake --build build --config Release --parallel
+
+      - name: Subir archivo .exe generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-EXE
+          path: build/Release/*.exe
